@@ -17,7 +17,7 @@ export default {
     const message=limit(body.message,1200).trim();
     if(!message)return json({error:'Message required'},400);
     const summary=body.mode==='summary';
-    const prompt=summary?'Summarize only what the visitor actually shared in this chat, in the selected language, under these headings: SAP area, issue, urgency, system access, duration, unanswered questions. Mark unknown fields as not provided. Do not invent details. End with booking not confirmed.':'Reply to the last visitor message naturally, following the instructions.';
+  const prompt=summary?(language==='ar'?'اكتب ملخص الاستشارة بالكامل باللغة العربية المصرية. استخدم العناوين التالية: مجال SAP، وصف المشكلة، درجة الاستعجال، الحاجة للدخول على النظام، المدة المتوقعة، الأسئلة المتبقية، وحالة الحجز. احتفظ بمصطلحات SAP الفنية بالإنجليزية. اعتمد فقط على المعلومات المذكورة في المحادثة، واكتب غير محدد عند غياب المعلومات. لا تدعي تأكيد الحجز.':'Summarize only what the visitor actually shared in this chat in English. Use these headings: SAP area, issue, urgency, system access, duration, unanswered questions, booking status. Mark unknown fields as not provided. Do not invent details. Booking is not confirmed.'):'Reply to the last visitor message naturally, following the instructions.';
     const messages=[{role:'system',content:SYSTEM+' Language: '+language+'. '+prompt},...history,{role:'user',content:message}];
     const result=await env.AI.run(MODEL,{messages,max_tokens:350,temperature:0.6});
     const reply=limit(result?.response||'',2500);
